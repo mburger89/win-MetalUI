@@ -23,7 +23,8 @@ jobs:
         shell: powershell
         run: |
           $env:PATH = "$HOME\scoop\shims;$env:PATH"
+          $want = (Get-Content "$env:GITHUB_WORKSPACE\bucket\metalui.json" -Raw | ConvertFrom-Json).version
           $v = (metalui --version | Out-String).Trim()
-          if ($v -ne "metalui 0.1.0") { throw "unexpected version: $v" }
+          if ($v -ne "metalui $want") { throw "unexpected version: $v (manifest $want)" }
           metalui new Smoke
           if (-not (Select-String -Path Smoke\Package.swift -Pattern "MetalUI.git" -Quiet)) { throw "Package.swift lacks MetalUI.git" }
